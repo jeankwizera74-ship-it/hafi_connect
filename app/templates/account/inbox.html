@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("Messages") }}</h1>
+{% for r in rows %}<a class="card note{% if r.unread %} new{% endif %}" href="{{ url_for('community.thread', other_id=r.id) }}">👤 {{ r.full_name }} {% if r.unread %}<span class="badge gold">{{ r.unread }}</span>{% endif %}</a>
+{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+{% endblock %}

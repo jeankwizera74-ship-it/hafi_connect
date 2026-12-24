@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+{% if p.status != 'approved' %}<div class="flash info">{{ t("This listing is not public yet.") }}</div>{% endif %}
+<section class="card">
+  <h1>{{ p.full_name }}</h1>
+  <p>{{ CATEGORIES[p.category][1] }} {{ t(CATEGORIES[p.category][0]) }} · 📍 {{ p.district }}{% if p.sector %}, {{ p.sector }}{% endif %}</p>
+  <h2>{{ t("Skills") }}</h2><p>{{ p.skills }}</p>
+  <h2>{{ t("Description") }}</h2><p class="pre">{{ p.description }}</p>
+  {% for img in listing_photos("provider", p.id) %}<img class="shot" src="{{ url_for('extras.photo', photo_id=img.id) }}" alt="{{ t('Photos') }}" loading="lazy">{% endfor %}
+  {{ m.save_button("provider", p.id) }}
+  {{ m.report_form("provider", p.id) }}
+</section>
+{{ m.contacts(p.contact_phone, p.whatsapp, none, p.contact_consent) }}
+{% if p.status == 'approved' and (not g.user or g.user.id != p.user_id) %}
+<section class="card">
+  <h2>{{ t("Book this provider") }}</h2>
+  {% if g.user %}
+  <form method="post" action="{{ url_for('services.book', provider_id=p.id) }}">
+    {{ m.csrf() }}
+    <label for="details">{{ t("What do you need?") }}</label><textarea id="details" name="details" rows="4" minlength="10" maxlength="600" required></textarea>
+    <label for="preferred_date">{{ t("Preferred date") }}</label><input id="preferred_date" type="date" name="preferred_date" min="{{ today }}" required>
+    <label class="choice"><input type="checkbox" name="share" value="yes" required><span>{{ t("Share my name and phone number with this provider.") }}</span></label>
+    {% if config.COMMISSION_RATE %}<p class="hint">{{ t("The provider owes Hafi Connect a commission on completed work") }}: {{ (config.COMMISSION_RATE * 100)|round(1) }}%</p>{% endif %}
+    <button class="btn wide">{{ t("Send booking request") }}</button>
+  </form>
+  {% else %}<a class="btn" href="{{ url_for('auth.login', next=request.path) }}">{{ t("Log in to book") }}</a>{% endif %}
+</section>
+{% endif %}
+{{ m.review_section(reviews, average, can_review, url_for('services.review', provider_id=p.id), "You can write a review after a completed booking.") }}
+{% endblock %}

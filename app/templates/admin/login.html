@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Admin login") }}</h1>
+  {{ m.errors(errors) }}
+  <form class="card" method="post">{{ m.csrf() }}
+    {{ m.field("identifier", "Phone number or email", request.form) }}
+    <label for="password">{{ t("Password") }} *</label><input id="password" type="password" name="password" autocomplete="current-password" required>
+    <label for="code">{{ t("Security code (only if you turned it on)") }}</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <button class="btn wide">{{ t("Log in") }}</button>
+  </form>
+</div>
+{% endblock %}

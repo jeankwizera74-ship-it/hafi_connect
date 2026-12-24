@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Register free") }}</h1>
+  {{ m.errors(errors) }}
+  <form class="card" method="post" enctype="multipart/form-data">
+    {{ m.csrf() }}
+    <fieldset><legend>{{ t("Account type") }}</legend>
+      {% for value, title, help in [("customer","Customer","I need services."), ("worker","Service provider / job seeker","I offer a skill or I want a job."), ("business","Business owner","I have a business.")] %}
+      <label class="choice"><input type="radio" name="role" value="{{ value }}" {% if role == value %}checked{% endif %} required><span><strong>{{ t(title) }}</strong><br>{{ t(help) }}</span></label>
+      {% endfor %}
+    </fieldset>
+    {{ m.field("full_name", "Full name", request.form, maxlength=80) }}
+    {{ m.field("phone", "Phone number", request.form, type="tel", placeholder="0781234567", maxlength=20) }}
+    {{ m.field("email", "Email (optional)", request.form, type="email", required=false) }}
+    {{ m.districts(request.form.get("district")) }}
+    <label for="password">{{ t("Password") }} *</label><p class="hint">{{ t("Use 8 characters or more, with both letters and numbers.") }}</p>
+    <input id="password" type="password" name="password" minlength="8" maxlength="128" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" autocomplete="new-password" required>
+    <label for="confirm">{{ t("Repeat password") }} *</label>
+    <input id="confirm" type="password" name="confirm" minlength="8" maxlength="128" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" autocomplete="new-password" required>
+    <label class="choice"><input type="checkbox" data-show-password="password confirm"><span>{{ t("Show password") }}</span></label>
+    {{ m.uploads() }}
+    <label class="choice"><input type="checkbox" name="adult" value="yes" required><span>{{ t("I am 18 or older.") }}</span></label>
+    <label class="choice"><input type="checkbox" name="consent" value="yes" required><span>{{ t("I accept the Terms and Privacy Notice.") }} <a href="/terms" target="_blank">{{ t("Terms of Use") }}</a> · <a href="/privacy" target="_blank">{{ t("Privacy Notice") }}</a></span></label>
+    <button class="btn wide">{{ t("Create account") }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("My job seeker profile") }}</h1>
+  <p>{{ t("Only employers you apply to can see this profile.") }}</p>
+  {{ m.errors(errors) }}
+  <form class="card" method="post">{{ m.csrf() }}
+    {{ m.field("headline", "Job you are looking for", values, maxlength=100) }}
+    {{ m.field("skills", "Skills", values, maxlength=200) }}
+    {{ m.field("experience", "Experience", values, type="textarea", required=false, maxlength=2000) }}
+    {{ m.field("education", "Education", values, required=false, maxlength=200) }}
+    <button class="btn wide">{{ t("Save") }}</button>
+  </form>
+</div>
+{% endblock %}

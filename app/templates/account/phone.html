@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Verify your phone number") }}</h1>
+  <p>{{ g.user.phone }}</p>
+  <form class="card" method="post">{{ m.csrf() }}
+    <label for="code">{{ t("6-digit code") }}</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <button class="btn wide">{{ t("Verify") }}</button>
+  </form>
+  <form method="post">{{ m.csrf() }}<input type="hidden" name="action" value="send"><button class="btn ghost">{{ t("Send a new code") }}</button></form>
+</div>
+{% endblock %}

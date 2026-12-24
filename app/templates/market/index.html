@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ t("Community Marketplace") }}</h1>
+<p>{{ t("Farm produce, goods and services from verified people.") }}</p>
+<p><a class="btn green" href="{{ url_for('market.edit') }}">+ {{ t("Sell or advertise") }}</a></p>
+{{ m.filters(url_for('market.index'), q, category, district, province, sector, cell, MARKET_KINDS, price=(min_price, max_price)) }}
+<div class="grid">{% for p in rows %}{{ m.product_card(p) }}{% else %}{{ m.empty() }}{% endfor %}</div>
+{{ m.pager('market.index', page, more) }}
+{% endblock %}

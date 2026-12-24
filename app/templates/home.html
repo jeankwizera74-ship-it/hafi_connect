@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<section class="hero">
+  <h1>{{ t("Connecting People, Creating Opportunities.") }}</h1>
+  <p>{{ t("Find a trusted worker, a job or a local business near you in Rwanda.") }}</p>
+  <form class="search" method="get" action="{{ url_for('main.search') }}">
+    <div><label for="type">{{ t("I am looking for") }}</label>
+      <select id="type" name="type"><option value="services">{{ t("A service") }}</option><option value="jobs">{{ t("A job") }}</option><option value="businesses">{{ t("A business") }}</option><option value="market">{{ t("Products and farm produce") }}</option></select></div>
+    <div><label for="q">{{ t("What are you looking for?") }}</label><input id="q" name="q" maxlength="80"></div>
+    <div><label for="district">{{ t("District") }}</label><select id="district" name="district"><option value="">{{ t("All Rwanda") }}</option>{% for d in DISTRICTS %}<option>{{ d }}</option>{% endfor %}</select></div>
+    <button class="btn gold">🔍 {{ t("Search") }}</button>
+  </form>
+  {% if not g.user %}<div class="actions"><a class="btn gold" href="{{ url_for('auth.register') }}">{{ t("Register free") }}</a><a class="btn light" href="{{ url_for('auth.login') }}">{{ t("Log in") }}</a></div>{% endif %}
+</section>
+
+<nav class="quick" aria-label="{{ t('Quick links') }}">
+  {% for endpoint, icon, label in [('services.index','🛠️','Find Services'),('jobs.index','💼','Jobs'),('businesses.index','🏪','Businesses'),('market.index','🛒','Marketplace')] %}
+  <a class="tile" href="{{ url_for(endpoint) }}"><span aria-hidden="true">{{ icon }}</span>{{ t(label) }}</a>{% endfor %}
+</nav>
+
+{% if near %}<section class="card"><h2>📍 {{ t("Near you") }}: {{ g.user.district }}</h2><div class="actions">
+  {% for key, endpoint, label in [('services','services.index','Find Services'),('jobs','jobs.index','Jobs'),('businesses','businesses.index','Businesses'),('market','market.index','Marketplace')] %}
+  <a class="btn ghost" href="{{ url_for(endpoint, district=g.user.district) }}">{{ t(label) }} <span class="badge">{{ near[key] }}</span></a>{% endfor %}
+</div></section>{% endif %}
+
+<h2>{{ t("Popular services") }}</h2>
+<div class="tiles">
+  {% for slug, c in (CATEGORIES.items()|list)[:8] %}
+  <a class="tile" href="{{ url_for('services.index', category=slug) }}"><span aria-hidden="true">{{ c[1] }}</span>{{ t(c[0]) }}</a>
+  {% endfor %}
+</div>
+
+{% if ad %}<aside class="card ad"><span class="badge">{{ t("Advert") }}</span><h3>{{ ad.title }}</h3><p>{{ ad.body }}</p><a href="{{ ad.url }}" rel="sponsored noopener noreferrer" target="_blank">{{ t("Learn more") }} →</a></aside>{% endif %}
+
+<h2>{{ t("Latest jobs") }}</h2>
+<div class="grid">{% for job in jobs %}{{ m.job_card(job) }}{% else %}{{ m.empty() }}{% endfor %}</div>
+
+<h2>{{ t("Featured businesses") }}</h2>
+<div class="grid">{% for b in businesses %}{{ m.business_card(b) }}{% else %}{{ m.empty() }}{% endfor %}</div>
+
+{% if products %}<h2>{{ t("Community Marketplace") }}</h2>
+<div class="grid">{% for p in products %}{{ m.product_card(p) }}{% endfor %}</div>{% endif %}
+
+<h2>{{ t("How it works") }}</h2>
+<ol class="steps">
+  <li><strong>{{ t("Register free") }}</strong><span>{{ t("You only need your phone number.") }}</span></li>
+  <li><strong>{{ t("Search or publish") }}</strong><span>{{ t("Find help, find work, or show your business.") }}</span></li>
+  <li><strong>{{ t("Connect safely") }}</strong><span>{{ t("Call, message or book. Report anything suspicious.") }}</span></li>
+</ol>
+{% endblock %}

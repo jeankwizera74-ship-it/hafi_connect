@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Forgot your password?") }}</h1>
+  {% if enabled %}
+  <form class="card" method="post">{{ m.csrf() }}
+    {{ m.field("phone", "Phone number", request.form, type="tel", maxlength=20) }}
+    <button class="btn wide">{{ t("Send me a code") }}</button>
+  </form>
+  {% else %}<div class="card"><p>{{ t("Contact our support team to reset your password.") }} {{ config.SUPPORT_PHONE or config.SUPPORT_EMAIL }}</p></div>{% endif %}
+</div>
+{% endblock %}

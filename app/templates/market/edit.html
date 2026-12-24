@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Sell or advertise") }}</h1>
+  {{ m.errors(errors) }}
+  <form class="card" method="post" enctype="multipart/form-data">{{ m.csrf() }}
+    <label for="kind">{{ t("Type") }} *</label>
+    <select id="kind" name="kind" required>{% for slug, k in MARKET_KINDS.items() %}<option value="{{ slug }}" {% if values.get('kind') == slug %}selected{% endif %}>{{ t(k[0]) }}</option>{% endfor %}</select>
+    {{ m.field("title", "Title", values, maxlength=80) }}
+    {{ m.field("description", "Description", values, type="textarea", maxlength=1000) }}
+    {{ m.field("price", "Price (RWF)", values, type="number") }}
+    {{ m.field("unit", "Unit (kg, piece, day)", values, required=false, maxlength=20) }}
+    {{ m.districts(values.get("district")) }}
+    {{ m.places(values) }}
+    <label for="photo">{{ t("Add a photo") }}</label><input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+    <button class="btn wide">{{ t("Send for approval") }}</button>
+  </form>
+</div>
+{% endblock %}

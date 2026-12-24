@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ t("Business Directory") }}</h1>
+{{ m.filters(url_for('businesses.index'), q, category, district, province, sector, cell) }}
+<div class="grid">{% for b in rows %}{{ m.business_card(b) }}{% else %}{{ m.empty() }}{% endfor %}</div>
+{{ m.pager('businesses.index', page, more) }}
+{% endblock %}

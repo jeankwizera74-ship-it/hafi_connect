@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card center">
+  <h1>{{ code }}</h1>
+  <p>{% if code == 404 %}{{ t("We could not find that page.") }}{% elif code == 403 %}{{ t("You are not allowed to do that.") }}{% elif code == 429 %}{{ t("Too many attempts. Please try again later.") }}{% elif code == 400 %}{{ t("The page expired. Go back, refresh and try again.") }}{% else %}{{ t("Something went wrong. Please try again.") }}{% endif %}</p>
+  <a class="btn" href="{{ url_for('main.home') }}">{{ t("Go to home page") }}</a>
+</div>
+{% endblock %}

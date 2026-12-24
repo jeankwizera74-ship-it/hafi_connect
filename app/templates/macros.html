@@ -1,0 +1,208 @@
+{% macro field(name, label, values, type="text", required=true, hint=none, maxlength=120, placeholder="") %}
+<label for="{{ name }}">{{ t(label) }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+{% if hint %}<p class="hint">{{ t(hint) }}</p>{% endif %}
+{% if type == "textarea" %}
+<textarea id="{{ name }}" name="{{ name }}" rows="5" maxlength="{{ maxlength }}" {% if required %}required{% endif %}>{{ values.get(name) or '' }}</textarea>
+{% else %}
+<input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name) or '' }}" maxlength="{{ maxlength }}" placeholder="{{ placeholder }}" {% if required %}required{% endif %}>
+{% endif %}
+{% endmacro %}
+
+{% macro select(name, label, options, selected, translate=true, empty="Choose one") %}
+<label for="{{ name }}">{{ t(label) }} <span aria-hidden="true">*</span></label>
+<select id="{{ name }}" name="{{ name }}" required>
+  <option value="">{{ t(empty) }}</option>
+  {% for value, text in options %}<option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ t(text) if translate else text }}</option>{% endfor %}
+</select>
+{% endmacro %}
+
+{% macro districts(selected) %}
+<label for="district">{{ t("District") }} <span aria-hidden="true">*</span></label>
+<select id="district" name="district" required>
+  <option value="">{{ t("Choose one") }}</option>
+  {% for d in DISTRICTS %}<option {% if d == selected %}selected{% endif %}>{{ d }}</option>{% endfor %}
+</select>
+{% endmacro %}
+
+{% macro categories(selected) %}
+<label for="category">{{ t("Category") }} <span aria-hidden="true">*</span></label>
+<select id="category" name="category" required>
+  <option value="">{{ t("Choose one") }}</option>
+  {% for slug, c in CATEGORIES.items() %}<option value="{{ slug }}" {% if slug == selected %}selected{% endif %}>{{ t(c[0]) }}</option>{% endfor %}
+</select>
+{% endmacro %}
+
+{% macro errors(list) %}
+{% if list %}<div class="flash error" role="alert"><strong>{{ t("Please correct the following:") }}</strong><ul>{% for e in list %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% endmacro %}
+
+{# role is none on the register page, where JavaScript follows the chosen account type #}
+{% macro uploads(role=none) %}
+<fieldset><legend>{{ t("Verify your identity") }}</legend>
+  <p class="hint">{{ t("Use real photos taken with a camera. AI-generated photos are not accepted.") }}</p>
+  <p class="hint">{{ t("Only you and our moderators can see these files.") }}</p>
+  {% for name, label in [("photo1","Photo 1 (your face)"), ("photo2","Photo 2 (your face, another picture)"), ("id_card","National ID or passport (photo)")] %}
+  <label for="{{ name }}">{{ t(label) }} *</label>
+  <input id="{{ name }}" type="file" name="{{ name }}" accept="image/jpeg,image/png,image/webp" required>
+  {% endfor %}
+  {% if role in (none, "worker") %}
+  <div data-cv>
+    <label for="cv">{{ t("CV (PDF), for job seekers") }}</label>
+    <input id="cv" type="file" name="cv" accept="application/pdf" {% if role == "worker" %}required{% endif %}>
+  </div>
+  {% endif %}
+  <p class="hint">{{ t("Each photo up to 5 MB. CV up to 3 MB.") }}</p>
+  <label class="choice"><input type="checkbox" name="id_consent" value="yes" required><span>{{ t("I agree that my files are stored and checked, and my photos may be checked by an AI-photo detection service.") }}</span></label>
+</fieldset>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro stars(value) %}{% if value %}<span class="stars">★ {{ value }} / 5</span>{% else %}<span class="muted">{{ t("No reviews yet") }}</span>{% endif %}{% endmacro %}
+
+{% macro places(values) %}
+<label for="sector">{{ t("Sector") }}</label>
+<input id="sector" name="sector" value="{{ values.get('sector') or '' }}" maxlength="60" list="sector-list">
+<label for="cell">{{ t("Cell") }}</label>
+<input id="cell" name="cell" value="{{ values.get('cell') or '' }}" maxlength="60" list="cell-list">
+{{ place_lists(values.get('district'), values.get('sector')) }}
+{% endmacro %}
+
+{% macro place_lists(district, sector) %}
+<datalist id="sector-list">{% for d, sectors in PLACES.items() if not district or d == district %}{% for s in sectors %}<option value="{{ s }}">{% endfor %}{% endfor %}</datalist>
+<datalist id="cell-list">{% for c in PLACES.get(district, {}).get(sector, []) %}<option value="{{ c }}">{% endfor %}</datalist>
+{% endmacro %}
+
+{% macro filters(action, q, category, district, province="", sector="", cell="", categories=none, price=none) %}
+<form class="search card filters" method="get" action="{{ action }}">
+  <div><label for="q">{{ t("What are you looking for?") }}</label><input id="q" name="q" value="{{ q }}" maxlength="80"></div>
+  <div><label for="f-category">{{ t("Category") }}</label>
+    <select id="f-category" name="category"><option value="">{{ t("All categories") }}</option>
+    {% for slug, c in (categories or CATEGORIES).items() %}<option value="{{ slug }}" {% if slug == category %}selected{% endif %}>{{ t(c[0]) }}</option>{% endfor %}</select></div>
+  <div><label for="f-district">{{ t("District") }}</label>
+    <select id="f-district" name="district"><option value="">{{ t("All Rwanda") }}</option>
+    {% for d in DISTRICTS %}<option {% if d == district %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  <button class="btn">🔍 {{ t("Search") }}</button>
+  <details class="more" {% if province or sector or cell or (price and (price[0] is not none or price[1] is not none)) %}open{% endif %}>
+    <summary>{{ t("More filters") }}</summary>
+    <div class="more-grid">
+      <div><label for="f-province">{{ t("Province") }}</label>
+        <select id="f-province" name="province"><option value="">{{ t("All provinces") }}</option>
+        {% for p in PROVINCES %}<option value="{{ p }}" {% if p == province %}selected{% endif %}>{{ t(p) }}</option>{% endfor %}</select></div>
+      <div><label for="f-sector">{{ t("Sector") }}</label><input id="f-sector" name="sector" value="{{ sector }}" maxlength="60" list="sector-list"></div>
+      <div><label for="f-cell">{{ t("Cell") }}</label><input id="f-cell" name="cell" value="{{ cell }}" maxlength="60" list="cell-list"></div>
+      {% if price %}
+      <div><label for="min_price">{{ t("Lowest price (RWF)") }}</label><input id="min_price" name="min_price" type="number" min="0" value="{{ price[0] if price[0] is not none else '' }}"></div>
+      <div><label for="max_price">{{ t("Highest price (RWF)") }}</label><input id="max_price" name="max_price" type="number" min="0" value="{{ price[1] if price[1] is not none else '' }}"></div>
+      {% endif %}
+    </div>
+    {{ place_lists(district, sector) }}
+  </details>
+</form>
+{% endmacro %}
+
+{% macro pager(endpoint, page, more) %}
+{% set keep = {} %}
+{% for key in ["q","category","district","province","sector","cell","min_price","max_price"] if request.args.get(key) %}{% set _ = keep.update({key: request.args.get(key)}) %}{% endfor %}
+<nav class="actions">
+  {% if page > 1 %}<a class="btn ghost" href="{{ url_for(endpoint, page=page-1, **keep) }}">← {{ t("Previous") }}</a>{% endif %}
+  {% if more %}<a class="btn ghost" href="{{ url_for(endpoint, page=page+1, **keep) }}">{{ t("Next") }} →</a>{% endif %}
+</nav>
+{% endmacro %}
+
+{% macro save_button(kind, target_id) %}
+{% if g.user %}
+<form method="post" action="{{ url_for('community.toggle_saved', kind=kind, target_id=target_id) }}">
+  {{ csrf() }}<input type="hidden" name="back" value="{{ request.path }}">
+  <button class="btn ghost">{% if is_saved(kind, target_id) %}★ {{ t("Remove from saved") }}{% else %}☆ {{ t("Save") }}{% endif %}</button>
+</form>
+{% endif %}
+{% endmacro %}
+
+{% macro product_card(p) %}
+<article class="card">
+  {% if p.featured_until and p.featured_until >= today %}<span class="badge gold">{{ t("Featured") }}</span>{% endif %}
+  {% if p.has_photo %}<img class="thumb" src="{{ url_for('market.photo', product_id=p.id) }}" alt="{{ p.title }}" loading="lazy">{% endif %}
+  <h3><a href="{{ url_for('market.detail', product_id=p.id) }}">{{ p.title }}</a></h3>
+  <p class="price">RWF {{ "{:,}".format(p.price) }}{% if p.unit %} / {{ p.unit }}{% endif %}</p>
+  <p class="muted">{{ MARKET_KINDS[p.kind][1] }} {{ t(MARKET_KINDS[p.kind][0]) }} · 📍 {{ p.district }}{% if p.sector %}, {{ p.sector }}{% endif %}</p>
+  <a class="btn" href="{{ url_for('market.detail', product_id=p.id) }}">{{ t("View") }}</a>
+</article>
+{% endmacro %}
+
+{% macro empty() %}<div class="card center"><p>{{ t("Nothing found yet. Try another word or district.") }}</p></div>{% endmacro %}
+
+{% macro job_card(job) %}
+<article class="card">
+  {% if job.featured_until and job.featured_until >= today %}<span class="badge gold">{{ t("Featured") }}</span>{% endif %}
+  <h3><a href="{{ url_for('jobs.detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+  <p>{{ job.business_name }} {% if job.verified %}<span class="badge green">✔ {{ t("Verified") }}</span>{% endif %}</p>
+  <p class="muted">📍 {{ job.district }} · {{ t(JOB_TYPES[job.job_type]) }}</p>
+  <p class="muted">⏳ {{ t("Apply before") }} {{ job.deadline }}</p>
+  <a class="btn" href="{{ url_for('jobs.detail', job_id=job.id) }}">{{ t("View job") }}</a>
+</article>
+{% endmacro %}
+
+{% macro business_card(b) %}
+<article class="card">
+  {% if b.featured_until and b.featured_until >= today %}<span class="badge gold">{{ t("Featured") }}</span>{% endif %}
+  <h3><a href="{{ url_for('businesses.detail', business_id=b.id) }}">{{ b.name }}</a></h3>
+  {% if b.verified %}<span class="badge green">✔ {{ t("Verified") }}</span>{% endif %}
+  {% if b.premium_until and b.premium_until >= today %}<span class="badge">💎 {{ t("Premium") }}</span>{% endif %}
+  <p class="muted">📍 {{ b.district }} · {{ t(CATEGORIES[b.category][0]) }}</p>
+  <p>{{ b.services|truncate(90) }}</p>
+  <a class="btn" href="{{ url_for('businesses.detail', business_id=b.id) }}">{{ t("View business") }}</a>
+</article>
+{% endmacro %}
+
+{% macro contacts(phone, whatsapp, email, consent) %}
+<section class="card">
+  <h2>{{ t("Contact") }}</h2>
+  {% if not g.user %}
+    <p>{{ t("Log in to see phone numbers. This protects people from spam.") }}</p>
+    <a class="btn" href="{{ url_for('auth.login', next=request.path) }}">{{ t("Log in") }}</a>
+  {% elif not consent %}<p>{{ t("Contacts are not published.") }}</p>
+  {% else %}
+    <div class="actions">
+      <a class="btn" href="tel:{{ phone }}">📞 {{ t("Call") }} {{ phone }}</a>
+      {% if whatsapp %}<a class="btn green" href="https://wa.me/{{ whatsapp[1:] }}" rel="noopener noreferrer" target="_blank">WhatsApp</a>{% endif %}
+      {% if email %}<a class="btn ghost" href="mailto:{{ email }}">✉ {{ email }}</a>{% endif %}
+    </div>
+    <p class="hint">⚠ {{ t("Never send money before you have met and agreed on the work.") }}</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro report_form(kind, target_id) %}
+<details class="report">
+  <summary>🚩 {{ t("Report a problem") }}</summary>
+  {% if g.user %}
+  <form method="post" action="{{ url_for('main.report', kind=kind, target_id=target_id) }}">
+    {{ csrf() }}<input type="hidden" name="back" value="{{ request.path }}">
+    <label>{{ t("Reason") }}<select name="reason" required>
+      {% for value, text in [('fraud','Fraud or asks for money'),('fake','Fake or false information'),('offensive','Offensive or abusive'),('privacy','Shows my information without permission'),('other','Other')] %}<option value="{{ value }}">{{ t(text) }}</option>{% endfor %}
+    </select></label>
+    <label>{{ t("Details") }}<textarea name="details" rows="3" maxlength="600"></textarea></label>
+    <button class="btn danger">{{ t("Send report") }}</button>
+  </form>
+  {% else %}<p><a href="{{ url_for('auth.login', next=request.path) }}">{{ t("Log in to report.") }}</a></p>{% endif %}
+</details>
+{% endmacro %}
+
+{% macro review_section(reviews, average, can_review, action, hint) %}
+<section class="card">
+  <h2>{{ t("Customer reviews") }} {{ stars(average) }}</h2>
+  {% for r in reviews %}
+    <div class="row"><strong>{{ r.full_name.split()[0] }}</strong> <span class="stars">{{ "★" * r.rating }}</span><p>{{ r.comment }}</p>{{ report_form("review", r.id) }}</div>
+  {% endfor %}
+  {% if can_review %}
+  <form method="post" action="{{ action }}">
+    {{ csrf() }}
+    <label for="rating">{{ t("Rating") }}</label>
+    <select id="rating" name="rating" required>{% for n in [5,4,3,2,1] %}<option value="{{ n }}">{{ "★" * n }}</option>{% endfor %}</select>
+    <label for="comment">{{ t("Your review") }}</label><textarea id="comment" name="comment" rows="3" maxlength="600" required></textarea>
+    <button class="btn">{{ t("Send review") }}</button>
+  </form>
+  {% else %}<p class="hint">{{ t(hint) }}</p>{% endif %}
+</section>
+{% endmacro %}

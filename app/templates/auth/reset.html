@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Choose a new password") }}</h1>
+  {{ m.errors(errors) }}
+  <form class="card" method="post">{{ m.csrf() }}
+    {{ m.field("phone", "Phone number", request.form, type="tel", maxlength=20) }}
+    <label for="code">{{ t("Code from the SMS") }} *</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <label for="password">{{ t("New password") }} *</label><p class="hint">{{ t("Use 8 characters or more, with both letters and numbers.") }}</p>
+    <input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+    <label class="choice"><input type="checkbox" data-show-password="password"><span>{{ t("Show password") }}</span></label>
+    <button class="btn wide">{{ t("Save") }}</button>
+  </form>
+</div>
+{% endblock %}

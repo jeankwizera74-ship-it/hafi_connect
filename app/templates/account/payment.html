@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow card center">
+  <h1>RWF {{ p.amount }}</h1>
+  {% if mode == 'test' %}<div class="flash error">{{ t("TEST MODE: no money is taken.") }}</div>{% endif %}
+  {% if p.status == 'pending' %}
+    <p>{{ t("Approve the request on your phone, then press the button.") }}</p>
+    <form method="post">{{ m.csrf() }}<button class="btn wide">{{ t("Check payment") }}</button></form>
+  {% elif p.status == 'successful' %}<div class="flash success">{{ t("Payment received. Your premium account is active.") if p.kind == "premium" else t("Payment received. Your listing is now featured.") }}</div>
+  {% else %}<div class="flash error">{{ t("The payment did not go through.") }}</div>{% endif %}
+  <p><a href="{{ url_for('account.dashboard') }}">{{ t("My account") }}</a></p>
+</div>
+{% endblock %}

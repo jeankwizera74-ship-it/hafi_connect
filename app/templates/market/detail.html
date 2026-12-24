@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+{% if p.status != 'approved' %}<div class="flash info">{{ t("This listing is not public yet.") }}</div>{% endif %}
+<section class="card">
+  {% if p.has_photo %}<img class="shot" src="{{ url_for('market.photo', product_id=p.id) }}" alt="{{ p.title }}">{% endif %}
+  <h1>{{ p.title }}</h1>
+  <p class="price">RWF {{ "{:,}".format(p.price) }}{% if p.unit %} / {{ p.unit }}{% endif %}</p>
+  <p class="muted">{{ t(MARKET_KINDS[p.kind][0]) }} · 📍 {{ p.district }}{% if p.sector %}, {{ p.sector }}{% endif %}{% if p.cell %}, {{ p.cell }}{% endif %}</p>
+  <p class="pre">{{ p.description }}</p>
+  <p>{{ t("Seller") }}: {{ p.full_name.split()[0] }}</p>
+  {{ m.save_button("product", p.id) }}
+  {% if not g.user %}<a class="btn" href="{{ url_for('auth.login', next=request.path) }}">{{ t("Log in to message the seller") }}</a>
+  {% elif g.user.id != p.user_id and p.status == 'approved' %}<a class="btn" href="{{ url_for('community.thread', other_id=p.user_id) }}">💬 {{ t("Message the seller") }}</a>{% endif %}
+  <p class="hint">⚠ {{ t("Never send money before you have seen the goods.") }}</p>
+  {{ m.report_form("product", p.id) }}
+</section>
+{% endblock %}

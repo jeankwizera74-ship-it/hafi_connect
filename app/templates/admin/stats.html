@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Statistics and fraud watch</h1>
+{% include "admin/menu.html" %}
+<div class="tiles">{% for label, value in totals %}<div class="tile"><span>{{ value }}</span>{{ label }}</div>{% endfor %}</div>
+{% for title, rows in tables %}
+<section class="card"><h2>{{ title }}</h2>{% for row in rows %}<div class="row">{% for value in row %}{{ value }}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% else %}<p class="muted">Nothing to show.</p>{% endfor %}</section>
+{% endfor %}
+<p class="hint">These are signals to check, not proof of wrongdoing.</p>
+{% endblock %}

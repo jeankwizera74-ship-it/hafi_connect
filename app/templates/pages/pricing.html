@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("Prices") }}</h1>
+<div class="grid">
+  <div class="card"><h2>{{ t("Free") }}</h2><p>{{ t("Registration, profiles, job applications and searching are free.") }}</p><p>{{ t("Marketplace listings at once") }}: {{ config.FREE_LISTINGS }}</p></div>
+  <div class="card"><h2>{{ t("Featured listings") }}</h2><ul>{% for days, price in config.PRICES.items() %}<li>{{ days }} {{ t("days") }}: RWF {{ price }}</li>{% endfor %}</ul></div>
+  <div class="card"><h2>{{ t("Premium account") }}</h2><p>RWF {{ config.PRICE_PREMIUM }} / 30 {{ t("days") }}</p><p>{{ t("Marketplace listings at once") }}: {{ config.PREMIUM_LISTINGS }}</p></div>
+  <div class="card"><h2>{{ t("Commission") }}</h2><p>{% if config.COMMISSION_RATE %}{{ (config.COMMISSION_RATE * 100)|round(1) }}% {{ t("of the amount of a completed booking, owed by the provider.") }}{% else %}{{ t("No commission is charged at the moment.") }}{% endif %}</p></div>
+  <div class="card"><h2>{{ t("Business adverts") }}</h2><p>{{ t("Contact us to advertise.") }} {{ config.SUPPORT_PHONE or config.SUPPORT_EMAIL }}</p></div>
+</div>
+{% endblock %}

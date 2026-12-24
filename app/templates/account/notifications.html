@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("Notifications") }}</h1>
+{% for n in rows %}
+<a class="card note{% if not n.seen %} new{% endif %}" href="{{ n.link }}">{{ t(n.message) }}<br><small class="muted">{{ n.created_at }} UTC</small></a>
+{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+{% endblock %}

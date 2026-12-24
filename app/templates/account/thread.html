@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ other.full_name }}</h1>
+  <p class="hint">⚠ {{ t("Never send money before you have seen the goods.") }}</p>
+  {% for x in rows %}<div class="bubble {{ 'mine' if x.sender_id == g.user.id else '' }}">{{ x.body }}<small>{{ x.created_at[5:16] }} UTC</small>
+    {% if x.sender_id != g.user.id %}<details class="report"><summary>🚩 {{ t("Report") }}</summary>
+      <form method="post" action="{{ url_for('community.report_message', message_id=x.id) }}">{{ m.csrf() }}
+        <label>{{ t("Reason") }}<select name="reason">{% for value, text in [('fraud','Fraud or asks for money'),('offensive','Offensive or abusive'),('other','Other')] %}<option value="{{ value }}">{{ t(text) }}</option>{% endfor %}</select></label>
+        <p class="hint">{{ t("Our team will be able to read this message.") }}</p>
+        <button class="btn danger">{{ t("Send report") }}</button></form></details>{% endif %}</div>{% endfor %}
+  {% if not blocked %}
+  <form class="card" method="post">{{ m.csrf() }}<label for="body">{{ t("Your message") }}</label><textarea id="body" name="body" rows="3" maxlength="600" required></textarea><button class="btn wide">{{ t("Send") }}</button></form>
+  <form method="post" data-confirm="{{ t('Block this person?') }}">{{ m.csrf() }}<input type="hidden" name="action" value="block"><button class="btn ghost">{{ t("Block this person") }}</button></form>
+  {% else %}<div class="flash info">{{ t("Messaging is blocked for this conversation.") }}</div>{% endif %}
+</div>
+{% endblock %}

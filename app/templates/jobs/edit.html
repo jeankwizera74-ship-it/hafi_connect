@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Edit job") if job else t("Post a job") }}</h1>
+  {{ m.errors(errors) }}
+  <form class="card" method="post">
+    {{ m.csrf() }}
+    {{ m.field("title", "Job title", values, maxlength=100) }}
+    {{ m.categories(values.get("category")) }}
+    {{ m.districts(values.get("district")) }}
+    {{ m.places(values) }}
+    {{ m.select("job_type", "Job type", JOB_TYPES.items(), values.get("job_type")) }}
+    {{ m.field("description", "Description", values, type="textarea", maxlength=2000) }}
+    {{ m.field("requirements", "Requirements", values, type="textarea", required=false, maxlength=2000) }}
+    {{ m.field("pay", "Pay (optional)", values, required=false) }}
+    {{ m.field("deadline", "Application deadline", values, type="date") }}
+    <label class="choice"><input type="checkbox" name="no_fee" value="yes" required><span>{{ t("This job is real. Applicants will not be asked to pay anything.") }}</span></label>
+    <button class="btn wide">{{ t("Send for approval") }}</button>
+  </form>
+</div>
+{% endblock %}

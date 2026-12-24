@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hafi Connect Rwanda: {{ t('Connecting People, Creating Opportunities.') }}">
+  <meta name="theme-color" content="#0b4f6c">
+  <title>{% block title %}Hafi Connect Rwanda{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=ASSET_VERSION) }}">
+  <script src="{{ url_for('static', filename='js/main.js', v=ASSET_VERSION) }}" defer></script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">{{ t("Skip to content") }}</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="{{ url_for('main.home') }}">Hafi<span>Connect</span> <small>Rwanda</small></a>
+    <div class="lang">
+      <a href="{{ url_for('main.set_language', code='en', next=request.path) }}" {% if lang=='en' %}aria-current="true"{% endif %}>English</a>
+      <a href="{{ url_for('main.set_language', code='rw', next=request.path) }}" {% if lang=='rw' %}aria-current="true"{% endif %}>Kinyarwanda</a>
+    </div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">☰ {{ t("Menu") }}</button>
+    <nav id="menu">
+      <a href="{{ url_for('services.index') }}">{{ t("Find Services") }}</a>
+      <a href="{{ url_for('jobs.index') }}">{{ t("Jobs") }}</a>
+      <a href="{{ url_for('businesses.index') }}">{{ t("Businesses") }}</a>
+      <a href="{{ url_for('market.index') }}">{{ t("Marketplace") }}</a>
+      {% if g.user %}
+        <a href="{{ url_for('account.dashboard') }}">{{ t("My account") }}</a>
+        <a href="{{ url_for('extras.notifications') }}">🔔 {{ t("Notifications") }}{% if unread %} <span class="badge gold">{{ unread }}</span>{% endif %}</a>
+        <a href="{{ url_for('community.inbox') }}">💬 {{ t("Messages") }}{% if unread_messages %} <span class="badge gold">{{ unread_messages }}</span>{% endif %}</a>
+        {% if g.user.role == 'admin' %}<a href="{{ url_for('admin.index') }}">Admin</a>{% endif %}
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">{{ t("Log out") }}</button></form>
+      {% else %}
+        <a class="btn ghost" href="{{ url_for('auth.login') }}">{{ t("Log in") }}</a>
+        <a class="btn gold" href="{{ url_for('auth.register') }}">{{ t("Register free") }}</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>
+  <div class="wrap">
+    <p><strong>Hafi Connect Rwanda</strong>: {{ t("Connecting People, Creating Opportunities.") }}</p>
+    <p><a href="/safety">{{ t("Safety tips") }}</a> · <a href="/privacy">{{ t("Privacy Notice") }}</a> · <a href="/terms">{{ t("Terms of Use") }}</a> · <a href="/pricing">{{ t("Prices") }}</a></p>
+    {% if config.SUPPORT_PHONE %}<p>{{ t("Help") }}: <a href="tel:{{ config.SUPPORT_PHONE }}">{{ config.SUPPORT_PHONE }}</a></p>{% endif %}
+    {% if config.SUPPORT_EMAIL %}<p><a href="mailto:{{ config.SUPPORT_EMAIL }}">{{ config.SUPPORT_EMAIL }}</a></p>{% endif %}
+    <p><a href="{{ url_for('admin.login') }}">🔒 {{ t("Admin login") }}</a></p>
+  </div>
+</footer>
+<nav class="tabbar" aria-label="{{ t('Quick links') }}">
+  <a href="{{ url_for('main.home') }}" {% if request.endpoint == 'main.home' %}aria-current="page"{% endif %}><span aria-hidden="true">🏠</span>{{ t("Home") }}</a>
+  <a href="{{ url_for('jobs.index') }}" {% if request.blueprint == 'jobs' %}aria-current="page"{% endif %}><span aria-hidden="true">💼</span>{{ t("Jobs") }}</a>
+  <a href="{{ url_for('market.index') }}" {% if request.blueprint == 'market' %}aria-current="page"{% endif %}><span aria-hidden="true">🛒</span>{{ t("Market") }}</a>
+  {% if g.user %}<a href="{{ url_for('community.inbox') }}" {% if request.blueprint == 'community' %}aria-current="page"{% endif %}><span aria-hidden="true">💬</span>{{ t("Messages") }}{% if unread_messages %} ({{ unread_messages }}){% endif %}</a>
+  <a href="{{ url_for('account.dashboard') }}" {% if request.blueprint == 'account' %}aria-current="page"{% endif %}><span aria-hidden="true">👤</span>{{ t("My account") }}</a>
+  {% else %}<a href="{{ url_for('services.index') }}" {% if request.blueprint == 'services' %}aria-current="page"{% endif %}><span aria-hidden="true">🛠️</span>{{ t("Services") }}</a>
+  <a href="{{ url_for('auth.login') }}" {% if request.blueprint == 'auth' %}aria-current="page"{% endif %}><span aria-hidden="true">👤</span>{{ t("Log in") }}</a>{% endif %}
+</nav>
+</body>
+</html>

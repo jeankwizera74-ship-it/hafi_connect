@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<h1>Admin</h1>
+{% include "admin/menu.html" %}
+<p>Users: <strong>{{ stats.users }}</strong> · Completed bookings: <strong>{{ stats.completed }}</strong> · Commission recorded: <strong>RWF {{ stats.commission }}</strong></p>
+
+<h2>Identity checks ({{ people|length }})</h2>
+<p class="hint">Compare the two photos with the ID, and check the name. Approve only if they match. CVs are files from strangers: open with care.</p>
+{% for u, docs in people %}
+<section class="card">
+  <h3>{{ u.full_name }}</h3><p>{{ u.role }} · {{ u.phone }} · 📍 {{ u.district }}</p>
+  <p class="flash {{ 'error' if 'NOT CHECKED' in u.ai_notes else 'info' }}">{{ u.ai_notes }}</p>
+  <div class="docs">{% for d in docs %}{% if d.kind == 'cv' %}<a class="btn ghost" href="{{ url_for('account.document', doc_id=d.id) }}">Download CV</a>{% else %}<figure><img src="{{ url_for('account.document', doc_id=d.id) }}" alt="{{ d.kind }}"><figcaption>{{ d.kind }}</figcaption></figure>{% endif %}{% endfor %}</div>
+  <form method="post" action="{{ url_for('admin.identity', user_id=u.id, action='approve') }}">{{ m.csrf() }}<button class="btn green">Approve identity</button></form>
+  <form method="post" action="{{ url_for('admin.identity', user_id=u.id, action='reject') }}">{{ m.csrf() }}<label>Reason shown to user<input name="note" maxlength="300" required></label><button class="btn danger">Reject</button></form>
+</section>
+{% else %}<p class="muted">Nobody waiting.</p>{% endfor %}
+
+<h2>New listing photos ({{ photos|length }})</h2>
+{% for p in photos %}<section class="card"><p>{{ p.kind }} #{{ p.target_id }}</p><img class="shot" alt="" src="{{ url_for('extras.photo', photo_id=p.id) }}">
+  <div class="actions">{% for action, label, style in [('approve','Approve','green'),('reject','Reject','danger')] %}<form method="post" action="{{ url_for('admin.photo', photo_id=p.id, action=action) }}">{{ m.csrf() }}<button class="btn {{ style }}">{{ label }}</button></form>{% endfor %}</div></section>
+{% else %}<p class="muted">No new photos.</p>{% endfor %}
+
+<h2>Waiting for approval ({{ queue|length }})</h2>
+{% for kind, row, title, body, warn in queue %}
+<section class="card">
+  <span class="badge">{{ kind }}</span><h3>{{ title }}</h3>{% if kind == 'product' and row.has_photo %}<img class="shot" alt="" src="{{ url_for('market.photo', product_id=row.id) }}">{% endif %}<p>📍 {{ row.district }}</p><p class="pre">{{ body }}</p>
+  {% if warn %}<p class="flash error">⚠ Possible scam words: {{ warn|join(", ") }}</p>{% endif %}
+  <form method="post" action="{{ url_for('admin.moderate', kind=kind, item_id=row.id, action='approve') }}">{{ m.csrf() }}<button class="btn green">Approve</button></form>
+  <form method="post" action="{{ url_for('admin.moderate', kind=kind, item_id=row.id, action='reject') }}">{{ m.csrf() }}<label>Reason shown to owner<input name="note" maxlength="300"></label><button class="btn danger">Reject</button></form>
+</section>
+{% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
+
+<h2>Reports ({{ reports|length }})</h2>
+{% for r in reports %}
+<section class="card">
+  <p><strong>{{ r.target_type }} #{{ r.target_id }}</strong>: {{ r.reason }} (by {{ r.reporter }})</p><p>{{ r.details }}</p>
+  {% if r.message_text %}<p class="pre">Private message from {{ r.sender }} ({{ r.sender_phone }}): {{ r.message_text }}</p><p class="hint">To stop this person, use "Help a user" below and choose Suspend.</p>
+  {% elif r.review_text %}<p class="pre">Review: {{ r.review_text }}</p>
+  {% elif r.target_type == 'provider' %}<a href="{{ url_for('services.detail', provider_id=r.target_id) }}">Open listing</a>
+  {% elif r.target_type == 'business' %}<a href="{{ url_for('businesses.detail', business_id=r.target_id) }}">Open listing</a>
+  {% elif r.target_type == 'job' %}<a href="{{ url_for('jobs.detail', job_id=r.target_id) }}">Open listing</a>
+  {% elif r.target_type == 'product' %}<a href="{{ url_for('market.detail', product_id=r.target_id) }}">Open listing</a>{% endif %}
+  <div class="actions">{% for action, label, style in [('hide','Remove content','danger'),('dismiss','Dismiss','ghost')] %}
+    <form method="post" action="{{ url_for('admin.report', report_id=r.id, action=action) }}">{{ m.csrf() }}<button class="btn {{ style }}">{{ label }}</button></form>{% endfor %}</div>
+  <p class="hint">If the listing was auto-hidden and is fine, dismiss, then approve it above.</p>
+</section>
+{% else %}<p class="muted">No open reports.</p>{% endfor %}
+
+<h2>Live listings and featuring</h2>
+{% for kind, row in live %}
+<div class="card">
+  <span class="badge">{{ kind }}</span> <strong>{{ row.title }}</strong> {% if row.featured_until and row.featured_until >= today %}· featured until {{ row.featured_until }}{% endif %}
+  <form class="inline" method="post" action="{{ url_for('admin.feature', kind=kind, item_id=row.id) }}">{{ m.csrf() }}
+    <label>Feature for<select name="days"><option value="">Off</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select></label><button class="btn ghost">Apply</button></form>
+  {% if kind == 'business' %}<form method="post" action="{{ url_for('admin.verify', item_id=row.id) }}">{{ m.csrf() }}<button class="btn ghost">{{ "Remove verified badge" if row.verified else "Mark as verified" }}</button></form>{% endif %}
+</div>
+{% endfor %}
+
+<h2>Adverts</h2>
+<form class="card" method="post" action="{{ url_for('admin.add_ad') }}">{{ m.csrf() }}
+  <label>Title<input name="title" maxlength="80" required></label><label>Text<input name="body" maxlength="200" required></label>
+  <label>Link<input name="url" type="url" maxlength="300" required></label><label>End date<input name="ends_on" type="date" min="{{ today }}" required></label>
+  <button class="btn">Add advert</button>
+</form>
+{% for ad in ads %}<div class="card"><strong>{{ ad.title }}</strong> until {{ ad.ends_on }}
+  <form method="post" action="{{ url_for('admin.delete_ad', ad_id=ad.id) }}">{{ m.csrf() }}<button class="btn danger">Delete</button></form></div>{% endfor %}
+
+<h2>Help a user</h2>
+<form class="card" method="post" action="{{ url_for('admin.user') }}">{{ m.csrf() }}
+  <p class="hint">Confirm the person's identity before resetting a password.</p>
+  <label>Phone number<input name="phone" type="tel" required></label>
+  <label>Action<select name="action"><option value="reset">Reset password</option><option value="suspend">Suspend</option><option value="restore">Restore</option></select></label>
+  <button class="btn">Do it</button>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Photos") }}</h1>
+  <p>{{ t("Show your work or your shop. These photos are public after approval.") }}</p>
+  {% for p in rows %}<div class="card"><img class="shot" src="{{ url_for('extras.photo', photo_id=p.id) }}" alt="">
+    <p><span class="badge">{{ t(p.status) }}</span></p>
+    <form method="post" action="{{ url_for('extras.delete_photo', photo_id=p.id) }}">{{ m.csrf() }}<button class="btn danger">{{ t("Delete") }}</button></form></div>{% endfor %}
+  {% if rows|length < 3 %}
+  <form class="card" method="post" enctype="multipart/form-data">{{ m.csrf() }}
+    <label for="photo">{{ t("Add a photo") }}</label><input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+    <button class="btn wide">{{ t("Save") }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

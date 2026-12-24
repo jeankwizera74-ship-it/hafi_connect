@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("My service profile") }}</h1>
+  <p>{{ t("Our team checks every profile before it is shown. Changes are checked again.") }}</p>
+  {{ m.errors(errors) }}
+  <form class="card" method="post">{{ m.csrf() }}
+    {{ m.categories(values.get("category")) }}
+    {{ m.field("skills", "Skills", values, maxlength=200) }}
+    {{ m.districts(values.get("district")) }}
+    {{ m.places(values) }}
+    {{ m.field("description", "Description", values, type="textarea", maxlength=1000, hint="Say what work you do and your experience.") }}
+    {{ m.field("contact_phone", "Contact phone", values, type="tel", maxlength=20) }}
+    {{ m.field("whatsapp", "WhatsApp (optional)", values, type="tel", required=false, maxlength=20) }}
+    <label class="choice"><input type="checkbox" name="contact_consent" value="yes" required><span>{{ t("I agree that logged-in users can see these contacts.") }}</span></label>
+    <button class="btn wide">{{ t("Send for approval") }}</button>
+  </form>
+</div>
+{% endblock %}

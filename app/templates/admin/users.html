@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<h1>Users</h1>
+{% include "admin/menu.html" %}
+<form class="search card" method="get"><div><label for="q">Name or phone</label><input id="q" name="q" value="{{ q }}"></div><button class="btn">Search</button></form>
+{% for u in rows %}
+<div class="card"><strong>{{ u.full_name }}</strong> · {{ u.role }} · {{ u.phone }} · {{ u.district }}
+  <p>Identity: {{ u.verification or 'not sent' }} · {{ 'Active' if u.is_active else 'SUSPENDED' }}{% if u.premium_until %} · Premium until {{ u.premium_until }}{% endif %}</p>
+  {% if u.role != 'admin' %}<form method="post" action="{{ url_for('admin.user') }}">{{ m.csrf() }}<input type="hidden" name="phone" value="{{ u.phone }}"><input type="hidden" name="action" value="{{ 'suspend' if u.is_active else 'restore' }}"><button class="btn {{ 'danger' if u.is_active else 'green' }}">{{ 'Suspend' if u.is_active else 'Restore' }}</button></form>{% endif %}
+</div>
+{% else %}<p class="muted">No users found.</p>{% endfor %}
+<nav class="actions">{% if page > 1 %}<a class="btn ghost" href="?q={{ q|urlencode }}&page={{ page-1 }}">Previous</a>{% endif %}{% if more %}<a class="btn ghost" href="?q={{ q|urlencode }}&page={{ page+1 }}">Next</a>{% endif %}</nav>
+{% endblock %}

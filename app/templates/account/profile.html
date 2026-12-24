@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Edit my details") }}</h1>
+  {{ m.errors(errors) }}
+  <form class="card" method="post">{{ m.csrf() }}
+    {{ m.field("full_name", "Full name", values, maxlength=80) }}
+    <p><strong>{{ t("Phone number") }}:</strong> {{ g.user.phone }}</p>
+    {{ m.field("email", "Email (optional)", values, type="email", required=false) }}
+    {{ m.districts(values.get("district")) }}
+    <button class="btn wide">{{ t("Save") }}</button>
+  </form>
+  <form class="card" method="post" action="{{ url_for('account.password') }}">{{ m.csrf() }}
+    <h2>{{ t("Change password") }}</h2>
+    <label>{{ t("Current password") }}<input type="password" name="current" autocomplete="current-password" required></label>
+    <label>{{ t("New password") }}<input type="password" name="password" minlength="8" maxlength="128" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" autocomplete="new-password" required></label>
+    <button class="btn">{{ t("Change password") }}</button>
+  </form>
+  {% if g.user.role != 'admin' %}
+  <details class="card"><summary>{{ t("Delete my account") }}</summary>
+    <p>{{ t("This removes your account, listings and messages. It cannot be undone.") }}</p>
+    <form method="post" action="{{ url_for('account.delete') }}" data-confirm="{{ t('Delete your account permanently?') }}">{{ m.csrf() }}
+      <label>{{ t("Current password") }}<input type="password" name="current" required></label>
+      <button class="btn danger">{{ t("Delete my account") }}</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

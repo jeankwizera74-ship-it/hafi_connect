@@ -1,0 +1,98 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% macro state(item) %}<p><span class="badge {{ 'green' if item.status == 'approved' else 'gold' }}">{{ t(item.status) }}</span> {% if item.note %}{{ item.note }}{% endif %}</p>{% endmacro %}
+{% block content %}
+<h1>{{ t("My account") }}: {{ g.user.full_name }}</h1>
+{% if g.user.role != 'admin' %}
+{% if identity and identity.status == 'approved' %}<p><span class="badge green">✔ {{ t("Your identity is verified.") }}</span></p>
+{% else %}<div class="flash info">{{ t("Your identity must be verified before you can do this.") }} {% if identity %}<strong>{{ t(identity.status) }}</strong> {{ identity.note or '' }}{% endif %} <a href="{{ url_for('account.verify') }}">{{ t("Verify your identity") }}</a></div>{% endif %}
+{% endif %}
+<div class="actions">
+  <a class="btn ghost" href="{{ url_for('community.saved') }}">★ {{ t("Saved items") }}</a>
+  <a class="btn ghost" href="{{ url_for('community.inbox') }}">💬 {{ t("Messages") }}</a>
+  {% if g.user.role != 'admin' %}<a class="btn ghost" href="{{ url_for('market.mine') }}">🛒 {{ t("My marketplace listings") }}</a>{% endif %}
+  {% if g.user.role == 'worker' %}<a class="btn ghost" href="{{ url_for('community.alerts') }}">🔔 {{ t("Job alerts") }}</a>{% endif %}
+  {% if g.user.role == 'business' %}<a class="btn gold" href="{{ url_for('extras.premium') }}">💎 {{ t("Premium account") }}</a>{% endif %}
+  <a class="btn ghost" href="{{ url_for('community.export') }}">⬇ {{ t("Download my data") }}</a>
+  <a class="btn ghost" href="{{ url_for('account.profile') }}">{{ t("Edit my details") }}</a>
+  {% if g.user.role == 'worker' %}
+    <a class="btn" href="{{ url_for('account.provider') }}">{{ t("My service profile") }}</a>
+    <a class="btn" href="{{ url_for('account.seeker') }}">{{ t("My job seeker profile") }}</a>
+  {% elif g.user.role == 'business' %}
+    <a class="btn" href="{{ url_for('account.business') }}">{{ t("My business") }}</a>
+    <a class="btn green" href="{{ url_for('jobs.edit') }}">+ {{ t("Post a job") }}</a>
+  {% endif %}
+</div>
+
+{% if g.user.role == 'worker' %}
+<section class="card"><h2>{{ t("My service profile") }}</h2>
+  {% if provider %}{{ state(provider) }}<a href="{{ url_for('services.detail', provider_id=provider.id) }}">{{ t("View profile") }}</a>
+    <div class="actions"><a class="btn ghost" href="{{ url_for('extras.photos', kind='provider', target_id=provider.id) }}">📷 {{ t("Photos") }}</a><a class="btn gold" href="{{ url_for('extras.promote', kind='provider', target_id=provider.id) }}">⭐ {{ t("Feature my listing") }}</a></div>
+  {% else %}<p>{{ t("Create a profile so customers can find you.") }}</p>{% endif %}
+  {% if not seeker %}<p>{{ t("Create your job seeker profile before applying.") }}</p>{% endif %}
+</section>
+<section class="card"><h2>{{ t("Booking requests from customers") }}</h2>
+  {% for k in requests %}<div class="row">
+    <strong>{{ k.name }}</strong> · {{ k.preferred_date }} <span class="badge">{{ t(k.status) }}</span><p>{{ k.details }}</p>
+    <p><a href="tel:{{ k.phone }}">📞 {{ k.phone }}</a></p>
+    {% if k.status == 'requested' %}<div class="actions">
+      {% for action, label, style in [('accept','Accept','green'),('decline','Decline','danger')] %}
+      <form method="post" action="{{ url_for('account.booking', booking_id=k.id, action=action) }}">{{ m.csrf() }}<button class="btn {{ style }}">{{ t(label) }}</button></form>{% endfor %}
+    </div>{% endif %}
+  </div>{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+</section>
+<section class="card"><h2>{{ t("My job applications") }}</h2>
+  {% for a in applications %}<div class="row"><a href="{{ url_for('jobs.detail', job_id=a.job_id) }}">{{ a.title }}</a> · {{ a.name }} <span class="badge">{{ t(a.status) }}</span></div>
+  {% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+</section>
+{% endif %}
+
+{% if g.user.role == 'business' %}
+<section class="card"><h2>{{ t("My business") }}</h2>
+  {% if business %}{{ state(business) }}<a href="{{ url_for('businesses.detail', business_id=business.id) }}">{{ t("View business") }}</a>
+    <div class="actions"><a class="btn ghost" href="{{ url_for('extras.photos', kind='business', target_id=business.id) }}">📷 {{ t("Photos") }}</a><a class="btn gold" href="{{ url_for('extras.promote', kind='business', target_id=business.id) }}">⭐ {{ t("Feature my listing") }}</a></div>
+  {% else %}<p>{{ t("Register your business to appear in the directory and post jobs.") }}</p>{% endif %}
+</section>
+<section class="card"><h2>{{ t("My job adverts") }}</h2>
+  {% for j in jobs %}<div class="row"><a href="{{ url_for('jobs.detail', job_id=j.id) }}">{{ j.title }}</a> {{ state(j) }}
+    <div class="actions"><a class="btn ghost" href="{{ url_for('jobs.edit', job_id=j.id) }}">{{ t("Edit job") }}</a>
+    <a class="btn gold" href="{{ url_for('extras.promote', kind='job', target_id=j.id) }}">⭐ {{ t("Feature my listing") }}</a>
+    {% if j.status != 'closed' %}<form method="post" action="{{ url_for('jobs.close', job_id=j.id) }}">{{ m.csrf() }}<button class="btn danger">{{ t("Close job") }}</button></form>{% endif %}</div>
+  </div>{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+</section>
+<section class="card"><h2>{{ t("Applications received") }}</h2>
+  {% for a in applicants %}<div class="row">
+    <strong>{{ a.name }}</strong> · {{ a.title }} <span class="badge">{{ t(a.status) }}</span>
+    <p>📍 {{ a.district }} · <a href="tel:{{ a.phone }}">📞 {{ a.phone }}</a></p>
+    <p>{{ a.headline }}: {{ a.skills }}</p>
+    {% if a.experience %}<p class="pre">{{ t("Experience") }}: {{ a.experience }}</p>{% endif %}
+    {% if a.education %}<p>{{ t("Education") }}: {{ a.education }}</p>{% endif %}
+    <p class="pre">“{{ a.message }}”</p>
+    <div class="actions">{% for status, label, style in [('shortlisted','Shortlist','green'),('interview','Invite to interview','ghost'),('hired','Hire','gold'),('rejected','Decline','danger')] %}
+      <form method="post" action="{{ url_for('account.application', application_id=a.id, status=status) }}">{{ m.csrf() }}<button class="btn {{ style }}">{{ t(label) }}</button></form>{% endfor %}</div>
+  </div>{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+</section>
+<section class="card"><h2>{{ t("Messages from customers") }}</h2>
+  {% for e in enquiries %}<div class="row"><strong>{{ e.name }}</strong> · <a href="tel:{{ e.phone }}">📞 {{ e.phone }}</a><p>{{ e.message }}</p>
+    {% if e.reply %}<p>↪ {{ e.reply }}</p>{% else %}
+    <form method="post" action="{{ url_for('account.reply', enquiry_id=e.id) }}">{{ m.csrf() }}<label>{{ t("Reply") }}<textarea name="reply" rows="2" maxlength="600" required></textarea></label><button class="btn">{{ t("Send") }}</button></form>{% endif %}
+  </div>{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+</section>
+{% endif %}
+
+<section class="card"><h2>{{ t("My bookings") }}</h2>
+  {% for k in my_bookings %}<div class="row">
+    <strong>{{ k.name }}</strong> · {{ k.preferred_date }} <span class="badge">{{ t(k.status) }}</span><p>{{ k.details }}</p>
+    {% if k.status == 'accepted' %}
+      {% if k.consent %}<p><a href="tel:{{ k.phone }}">📞 {{ k.phone }}</a></p>{% endif %}
+      <form method="post" action="{{ url_for('account.booking', booking_id=k.id, action='complete') }}">{{ m.csrf() }}
+        <label>{{ t("Amount paid (RWF)") }}<input type="number" name="price" min="0" max="100000000" inputmode="numeric" required></label>
+        <button class="btn green">{{ t("Work completed") }}</button></form>
+    {% endif %}
+    {% if k.status in ['requested','accepted'] %}<form method="post" action="{{ url_for('account.booking', booking_id=k.id, action='cancel') }}">{{ m.csrf() }}<button class="btn danger">{{ t("Cancel booking") }}</button></form>{% endif %}
+    {% if k.status == 'completed' %}<a class="btn ghost" href="{{ url_for('services.detail', provider_id=k.provider_id) }}">{{ t("Write a review") }}</a>{% endif %}
+  </div>{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+</section>
+{% if my_enquiries %}<section class="card"><h2>{{ t("Messages to businesses") }}</h2>
+  {% for e in my_enquiries %}<div class="row"><a href="{{ url_for('businesses.detail', business_id=e.business_id) }}">{{ e.name }}</a><p>{{ e.message }}</p>{% if e.reply %}<p>↪ {{ e.reply }}</p>{% endif %}</div>{% endfor %}
+</section>{% endif %}
+{% endblock %}

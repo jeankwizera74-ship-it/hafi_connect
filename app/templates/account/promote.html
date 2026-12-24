@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Feature my listing") }}</h1>
+  <p>{{ t("Featured listings are shown first.") }}</p>
+  {% if mode == 'off' %}<div class="flash info">{{ t("Payments are not available yet.") }}</div>
+  {% elif listing.status != 'approved' %}<div class="flash info">{{ t("Your listing must be approved first.") }}</div>
+  {% else %}
+  {% if mode == 'test' %}<div class="flash error">{{ t("TEST MODE: no money is taken.") }}</div>{% endif %}
+  <form class="card" method="post">{{ m.csrf() }}
+    <label for="days">{{ t("How long") }}</label>
+    <select id="days" name="days">{% for d, price in prices.items() %}<option value="{{ d }}">{{ d }} {{ t("days") }}: RWF {{ price }}</option>{% endfor %}</select>
+    <label for="phone">{{ t("Mobile Money number") }}</label><input id="phone" name="phone" type="tel" value="{{ g.user.phone }}" required>
+    <button class="btn gold wide">{{ t("Pay with Mobile Money") }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

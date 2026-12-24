@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+{% if not live %}<div class="flash info">{{ t("This job is not open for applications.") }}</div>{% endif %}
+<section class="card">
+  <h1>{{ job.title }}</h1>
+  <p><a href="{{ url_for('businesses.detail', business_id=job.business_id) }}">{{ job.business_name }}</a> {% if job.verified %}<span class="badge green">✔ {{ t("Verified") }}</span>{% endif %}</p>
+  <p class="muted">📍 {{ job.district }}{% if job.sector %}, {{ job.sector }}{% endif %}{% if job.cell %}, {{ job.cell }}{% endif %} · {{ t(JOB_TYPES[job.job_type]) }} · {{ t(CATEGORIES[job.category][0]) }}</p>
+  <p><strong>{{ t("Pay") }}:</strong> {{ job.pay or t("Not stated") }}</p>
+  <p><strong>{{ t("Apply before") }}:</strong> {{ job.deadline }}</p>
+  <h2>{{ t("Description") }}</h2><p class="pre">{{ job.description }}</p>
+  {% if job.requirements %}<h2>{{ t("Requirements") }}</h2><p class="pre">{{ job.requirements }}</p>{% endif %}
+  <p class="flash info">⚠ {{ t("A real employer will never ask you to pay to get a job.") }}</p>
+  {{ m.save_button("job", job.id) }}
+  {{ m.report_form("job", job.id) }}
+</section>
+<section class="card">
+  <h2>{{ t("Apply") }}</h2>
+  {% if applied %}<p>✔ {{ t("You already applied for this job.") }}</p>
+  {% elif not live %}<p>{{ t("Applications are closed.") }}</p>
+  {% elif not g.user %}<a class="btn" href="{{ url_for('auth.login', next=request.path) }}">{{ t("Log in to apply") }}</a>
+  {% elif g.user.role != 'worker' %}<p>{{ t("Only job seeker accounts can apply.") }}</p>
+  {% elif not seeker %}<p>{{ t("Create your job seeker profile before applying.") }}</p><a class="btn" href="{{ url_for('account.seeker') }}">{{ t("Create job seeker profile") }}</a>
+  {% else %}
+  <form method="post" action="{{ url_for('jobs.apply', job_id=job.id) }}">
+    {{ m.csrf() }}
+    <label for="message">{{ t("Why are you a good fit?") }}</label><textarea id="message" name="message" rows="5" minlength="10" maxlength="1000" required></textarea>
+    <label class="choice"><input type="checkbox" name="share" value="yes" required><span>{{ t("Share my profile and phone number with this employer.") }}</span></label>
+    <button class="btn wide">{{ t("Send application") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

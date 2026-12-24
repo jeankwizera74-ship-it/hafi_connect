@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+{% if b.status != 'approved' %}<div class="flash info">{{ t("This listing is not public yet.") }}</div>{% endif %}
+<section class="card">
+  <h1>{{ b.name }}</h1>
+  {% if b.verified %}<span class="badge green">✔ {{ t("Verified") }}</span>{% endif %}
+  <p class="muted">{{ t(CATEGORIES[b.category][0]) }} · 📍 {{ b.district }}{% if b.sector %}, {{ b.sector }}{% endif %}{% if b.cell %}, {{ b.cell }}{% endif %}</p>
+  {% if b.premium_until and b.premium_until >= today %}<span class="badge">💎 {{ t("Premium") }}</span>{% endif %}
+  <h2>{{ t("Description") }}</h2><p class="pre">{{ b.description }}</p>
+  <h2>{{ t("Services or products") }}</h2><p>{{ b.services }}</p>
+  {% if jobs %}<h2>{{ t("Jobs") }}</h2><ul>{% for j in jobs %}<li><a href="{{ url_for('jobs.detail', job_id=j.id) }}">{{ j.title }}</a> ({{ j.district }})</li>{% endfor %}</ul>{% endif %}
+  {% for img in listing_photos("business", b.id) %}<img class="shot" src="{{ url_for('extras.photo', photo_id=img.id) }}" alt="{{ t('Photos') }}" loading="lazy">{% endfor %}
+  {{ m.save_button("business", b.id) }}
+  {{ m.report_form("business", b.id) }}
+</section>
+{{ m.contacts(b.contact_phone, b.whatsapp, b.contact_email, b.contact_consent) }}
+{% if g.user and g.user.id != b.user_id and b.status == 'approved' %}
+<section class="card">
+  <h2>{{ t("Send a message") }}</h2>
+  <form method="post" action="{{ url_for('businesses.contact', business_id=b.id) }}">
+    {{ m.csrf() }}
+    <label for="message">{{ t("Your message") }}</label><textarea id="message" name="message" rows="4" minlength="10" maxlength="600" required></textarea>
+    <label class="choice"><input type="checkbox" name="share" value="yes" required><span>{{ t("Share my name and phone number with this business.") }}</span></label>
+    <button class="btn wide">{{ t("Send") }}</button>
+  </form>
+</section>
+{% endif %}
+{{ m.review_section(reviews, average, can_review and g.user.id != b.user_id, url_for('businesses.review', business_id=b.id), "You can write a review after you send this business a message.") }}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Verify your identity") }}</h1>
+  {% if identity and identity.status == 'approved' %}
+    <div class="flash success">{{ t("Your identity is verified.") }}</div>
+  {% else %}
+    {% if identity %}<div class="flash info">{{ t(identity.status) }} {{ identity.note or '' }}</div>{% endif %}
+    {{ m.errors(errors) }}
+    <form class="card" method="post" enctype="multipart/form-data">{{ m.csrf() }}
+      {{ m.uploads(g.user.role) }}
+      <button class="btn wide">{{ t("Send for approval") }}</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

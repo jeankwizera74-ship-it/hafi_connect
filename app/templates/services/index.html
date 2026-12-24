@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ t("Find Services") }}</h1>
+{{ m.filters(url_for('services.index'), q, category, district, province, sector, cell) }}
+<div class="grid">
+{% for p in rows %}
+  <article class="card">
+    {% if p.featured_until and p.featured_until >= today %}<span class="badge gold">{{ t("Featured") }}</span>{% endif %}
+    <h3><a href="{{ url_for('services.detail', provider_id=p.id) }}">{{ p.full_name }}</a></h3>
+    <p>{{ CATEGORIES[p.category][1] }} {{ t(CATEGORIES[p.category][0]) }}</p>
+    <p class="muted">📍 {{ p.district }}{% if p.sector %}, {{ p.sector }}{% endif %}</p>
+    <p>{{ p.skills|truncate(90) }}</p>
+    <p>{{ m.stars(p.rating) }}</p>
+    <a class="btn" href="{{ url_for('services.detail', provider_id=p.id) }}">{{ t("View profile") }}</a>
+  </article>
+{% else %}{{ m.empty() }}{% endfor %}
+</div>
+{{ m.pager('services.index', page, more) }}
+{% endblock %}

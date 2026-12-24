@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>💎 {{ t("Premium account") }}</h1>
+  <div class="card"><ul><li>{{ t("More active marketplace listings") }}: {{ config.PREMIUM_LISTINGS }} ({{ t("Free") }}: {{ config.FREE_LISTINGS }})</li><li>{{ t("A premium badge on your business") }}</li></ul>
+  <p class="price">RWF {{ config.PRICE_PREMIUM }} / 30 {{ t("days") }}</p>
+  {% if g.user.premium_until and g.user.premium_until >= today %}<p class="flash success">{{ t("Premium until") }} {{ g.user.premium_until }}</p>{% endif %}</div>
+  {% if mode == 'off' %}<div class="flash info">{{ t("Payments are not available yet.") }}</div>
+  {% else %}
+  {% if mode == 'test' %}<div class="flash error">{{ t("TEST MODE: no money is taken.") }}</div>{% endif %}
+  <form class="card" method="post">{{ m.csrf() }}
+    <label for="phone">{{ t("Mobile Money number") }}</label><input id="phone" name="phone" type="tel" value="{{ g.user.phone }}" required>
+    <button class="btn gold wide">{{ t("Pay with Mobile Money") }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

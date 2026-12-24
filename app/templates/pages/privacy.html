@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" lang="en">
+<h1>Privacy Notice</h1>
+<p class="flash info">Draft for testing. Have it reviewed before public launch.</p>
+<h2>What we collect</h2><p>Name, phone number, email (optional), district, password (stored only in scrambled form), and what you publish or send: profiles, applications, bookings, private messages, marketplace listings and their photos, saved items, job alerts, reviews and reports.</p>
+<h2>Identity check</h2><p>We also collect two photos of your face, an image of your national ID or passport and, for job seeker accounts, your CV. They are stored encrypted and seen only by you and our moderators. Your two face photos may be sent to Sightengine, a detection service outside Rwanda, to check whether they are AI-generated. Deleting your account deletes these files.</p>
+<h2>Why</h2><p>To run your account, connect you with providers, employers and businesses, and prevent fraud.</p>
+<h2>Who sees it</h2><p>Public: your approved listing and your first name on reviews. Logged-in users: contacts you agreed to publish. Employers: your job seeker profile and phone, only when you apply. Providers and businesses: your name and phone, only when you book or message them. Buyers: the seller's name and listing location. Private messages are shown only to the two people in the conversation, unless the receiver reports a message, which moderators can then read. Moderators: what is needed to check listings and reports.</p>
+<h2>Your rights</h2><p>You can view and correct your details, withdraw consent by editing or removing your listing, and download a copy of your data or delete your account from "My account". Rwanda's Law No. 058/2021 on the protection of personal data and privacy gives you further rights.</p>
+<h2>Keeping it</h2><p>We keep data while your account exists. Backup copies are removed on a regular schedule.</p>
+<h2>Cookies</h2><p>Only for login, security and your language choice.</p>
+<h2>Contact</h2><p>{{ config.SUPPORT_EMAIL or config.SUPPORT_PHONE or "Add your support contact before launch." }}</p>
+</div>
+{% endblock %}

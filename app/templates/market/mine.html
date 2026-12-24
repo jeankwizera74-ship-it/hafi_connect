@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ t("My marketplace listings") }}</h1>
+<p>{{ t("Active listing limit") }}: {{ limit }}</p>
+<p><a class="btn green" href="{{ url_for('market.edit') }}">+ {{ t("Sell or advertise") }}</a></p>
+{% for p in rows %}
+<section class="card"><h3><a href="{{ url_for('market.detail', product_id=p.id) }}">{{ p.title }}</a></h3>
+  <p><span class="badge">{{ t(p.status) }}</span> RWF {{ "{:,}".format(p.price) }} {{ p.note or '' }}</p>
+  <div class="actions"><a class="btn ghost" href="{{ url_for('market.edit', product_id=p.id) }}">{{ t("Edit") }}</a>
+    <a class="btn gold" href="{{ url_for('extras.promote', kind='product', target_id=p.id) }}">⭐ {{ t("Feature my listing") }}</a>
+    {% for action, label, style in [('sold','Mark as sold','green'),('delete','Delete','danger')] %}<form method="post" action="{{ url_for('market.change', product_id=p.id, action=action) }}">{{ m.csrf() }}<button class="btn {{ style }}">{{ t(label) }}</button></form>{% endfor %}</div>
+</section>
+{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+{% endblock %}

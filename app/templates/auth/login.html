@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Log in") }}</h1>
+  {{ m.errors(errors) }}
+  <form class="card" method="post">
+    {{ m.csrf() }}
+    {{ m.field("identifier", "Phone number or email", request.form) }}
+    <label for="password">{{ t("Password") }} *</label><input id="password" type="password" name="password" autocomplete="current-password" required>
+    <label class="choice"><input type="checkbox" data-show-password="password"><span>{{ t("Show password") }}</span></label>
+    <button class="btn wide">{{ t("Log in") }}</button>
+  </form>
+  <p><a href="{{ url_for('auth.forgot') }}">{{ t("Forgot your password?") }}</a></p>
+  <p><a href="{{ url_for('auth.register') }}">{{ t("No account? Register free") }}</a></p>
+</div>
+{% endblock %}

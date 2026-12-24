@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ t("Job Opportunities") }}</h1>
+<div class="flash info">⚠ {{ t("A real employer will never ask you to pay to get a job.") }}</div>
+{{ m.filters(url_for('jobs.index'), q, category, district, province, sector, cell) }}
+<div class="grid">{% for job in rows %}{{ m.job_card(job) }}{% else %}{{ m.empty() }}{% endfor %}</div>
+{{ m.pager('jobs.index', page, more) }}
+{% endblock %}

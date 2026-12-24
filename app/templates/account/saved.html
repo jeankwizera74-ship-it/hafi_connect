@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("Saved items") }}</h1>
+{% for kind, name, url in items %}<a class="card note" href="{{ url }}">{{ {'job':'💼','business':'🏪','provider':'🔧','product':'🛒'}[kind] }} {{ name }}</a>
+{% else %}<p class="muted">{{ t("Nothing here yet.") }}</p>{% endfor %}
+{% endblock %}

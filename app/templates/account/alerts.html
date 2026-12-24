@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ t("Job alerts") }}</h1>
+  <p>{{ t("We notify you when a matching job is approved.") }}</p>
+  <form class="card" method="post">{{ m.csrf() }}
+    <label for="category">{{ t("Category") }}</label><select id="category" name="category"><option value="">{{ t("All categories") }}</option>{% for slug, c in CATEGORIES.items() %}<option value="{{ slug }}" {% if alert and alert.category == slug %}selected{% endif %}>{{ t(c[0]) }}</option>{% endfor %}</select>
+    <label for="district">{{ t("District") }}</label><select id="district" name="district"><option value="">{{ t("All Rwanda") }}</option>{% for d in DISTRICTS %}<option {% if alert and alert.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+    <button class="btn wide">{{ t("Turn on alerts") }}</button>
+  </form>
+  {% if alert %}<form method="post">{{ m.csrf() }}<input type="hidden" name="action" value="stop"><button class="btn ghost">{{ t("Turn off alerts") }}</button></form>{% endif %}
+</div>
+{% endblock %}
